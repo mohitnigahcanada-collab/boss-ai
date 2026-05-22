@@ -73,7 +73,14 @@ class SpawnResult:
     process: subprocess.Popen[str]
 
 
-def _office_script(office_name: str, task: str, model: str, flags: Iterable[str] | None, log_file: Path) -> str:
+def _office_script(
+    office_name: str,
+    task: str,
+    model: str,
+    flags: Iterable[str] | None,
+    log_file: Path,
+    mission_path: Path | None = None,
+) -> str:
     quoted_task = shlex.quote(task)
     quoted_log = shlex.quote(str(log_file))
 
@@ -88,12 +95,23 @@ def _office_script(office_name: str, task: str, model: str, flags: Iterable[str]
 
     flag_text = " ".join(shlex.quote(str(flag)) for flag in valid_flags)
 
+    mission_hint = ""
+    if mission_path:
+        mission_hint = (
+            "\n\nMISSION FOLDER RULES:\n"
+            f"- Use only this mission folder for output files: {mission_path}\n"
+            f"- Write execution notes ONLY to: {mission_path / 'execution.md'}\n"
+            f"- Write completion proof ONLY to: {mission_path / 'status.json'}\n"
+            "- Do not write or edit /home/mohit/Desktop/director/execution.md\n"
+        )
+
     if office_name in {"codex", "office1"}:
         autonomous_task = (
             "AUTONOMOUS MODE: Complete the entire task below without stopping or asking "
             "for confirmation. Execute all steps end-to-end. Only stop when done.\n"
             "Do not pause. Do not ask questions. Do not wait for approval.\n\n"
             f"TASK:\n{task}"
+            f"{mission_hint}"
         )
         quoted_autonomous_task = shlex.quote(autonomous_task)
         model_flag = f"--model {shlex.quote(model)}" if model and model not in {"none", "gpt-5.5"} else ""
@@ -111,6 +129,7 @@ def _office_script(office_name: str, task: str, model: str, flags: Iterable[str]
             "If the task asks for research or analysis, provide the research/analysis itself.\n"
             "If the task is a shell-style command, provide the command output only.\n\n"
             f"TASK:\n{task}"
+            f"{mission_hint}"
         )
         quoted_wrapped_task = shlex.quote(wrapped_task)
         return (
@@ -120,6 +139,8 @@ def _office_script(office_name: str, task: str, model: str, flags: Iterable[str]
             f"{quoted_wrapped_task} 2>&1 | tee {quoted_log}"
         )
     if office_name in {"opencode", "office3"}:
+        proof_file = mission_path / "status.json" if mission_path else DIRECTOR_DIR / "status.json"
+        exec_file = mission_path / "execution.md" if mission_path else DIRECTOR_DIR / "execution.md"
         autonomous_task = (
             "AUTONOMOUS MODE: Complete the entire task below without stopping or asking "
             "for confirmation. Execute all steps end-to-end. Only stop when ALL of the "
@@ -129,8 +150,12 @@ def _office_script(office_name: str, task: str, model: str, flags: Iterable[str]
             "3. You have verified your own output matches the task requirements\n"
             "Do not pause. Do not ask questions. Do not wait for approval.\n\n"
             f"TASK:\n{task}\n\n"
-            "DONE CONDITION: Write a file called execution.md in the working directory "
-            "summarising exactly what you did and confirming completion."
+            f"{mission_hint}\n"
+            "DONE CONDITIONS:\n"
+            f"- Write execution notes ONLY to {exec_file}\n"
+            f"- Write a valid JSON proof file ONLY to {proof_file} with keys:\n"
+            "  task_completed (bool), commands_run (list), files_touched (list), evidence (list), errors (list)\n"
+            "- Do not claim success unless task_completed is true and evidence is non-empty."
         )
         quoted_autonomous_task = shlex.quote(autonomous_task)
         model_flag = f"--model {shlex.quote(model)}" if model else ""
@@ -150,8 +175,11 @@ def _office_script(office_name: str, task: str, model: str, flags: Iterable[str]
     raise ValueError(f"Unknown office: {office_name}")
 
 
-def _write_mission(task: str, office_name: str, model: str) -> None:
-    MISSION_FILE.write_text(
+def _write_mission(task: str, office_name: str, model: str, mission_path: Path | None = None) -> None:
+    # Determine destination for mission file
+    dest_path = (mission_path / "current.md") if mission_path else MISSION_FILE
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    dest_path.write_text(
         f"# Current Mission\n\nOffice: {office_name}\nModel: {model}\n\n## Task\n{task}\n",
         encoding="utf-8",
     )
@@ -188,16 +216,23 @@ def spawn_office(
     model: str = "",
     flags: Iterable[str] | None = None,
     use_wezterm: bool = False,
+    mission_path: str | Path | None = None,
 ) -> SpawnResult:
     """Spawn an office headlessly (or in WezTerm if use_wezterm=True) and return the process plus log path."""
     normalized = office_name.lower()
-    log_file = OFFICE_LOGS.get(normalized)
-    if not log_file:
-        raise ValueError(f"Unknown office: {office_name}")
-
+    # Resolve mission path if provided
+    mission_path_obj = Path(mission_path).expanduser().resolve() if mission_path else None
+    # Determine log file location: inside mission folder if given, else global logs
+    if mission_path_obj:
+        log_file = mission_path_obj / f"{normalized}.log"
+    else:
+        log_file = OFFICE_LOGS.get(normalized)
+        if not log_file:
+            raise ValueError(f"Unknown office: {office_name}")
     log_file.parent.mkdir(parents=True, exist_ok=True)
-    _write_mission(task, normalized, model)
-    script = _office_script(normalized, task, model, flags, log_file)
+    # Write mission file to appropriate location
+    _write_mission(task, normalized, model, mission_path_obj)
+    script = _office_script(normalized, task, model, flags, log_file, mission_path_obj)
 
     if use_wezterm:
         command = ["wezterm", "start", "--always-new-process", "--", "bash", "-lc", script]
@@ -213,12 +248,14 @@ def spawn_office(
 def wait_for_log_result(
     log_file: str | Path,
     timeout: int = 1800,
-    stable_seconds: int = 5,
+    stable_seconds: int = 20,
     process: subprocess.Popen | None = None,
 ) -> str:
     """Wait until an office log exists and stops changing, then return its text.
 
     If *process* is provided it is killed after log stabilises (fixes opencode hang-after-completion bug).
+    Process termination is checked first — if the process finishes naturally we return immediately
+    rather than waiting for stable_seconds, which prevents premature cutoff of slow models.
     """
     path = Path(log_file)
     deadline = time.time() + timeout
@@ -239,6 +276,12 @@ def wait_for_log_result(
             pass
 
     while time.time() < deadline:
+        # If the process has finished naturally, wait 2s for log flush then return
+        if process is not None and process.poll() is not None:
+            time.sleep(2)
+            if path.exists():
+                return path.read_text(encoding="utf-8", errors="replace")
+
         if path.exists():
             size = path.stat().st_size
             if size != last_size:
@@ -253,3 +296,4 @@ def wait_for_log_result(
     if path.exists():
         return path.read_text(encoding="utf-8", errors="replace")
     raise TimeoutError(f"No log output from {path} within {timeout}s")
+# Refactor for mission isolation applied.

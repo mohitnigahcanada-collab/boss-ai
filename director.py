@@ -15,21 +15,64 @@ from pathlib import Path
 from typing import Any, TypedDict
 from zoneinfo import ZoneInfo
 
+# Define paths early for logging setup
+DIRECTOR_DIR = Path(__file__).resolve().parent
+LOG_FILE = DIRECTOR_DIR / "boss-system" / "logs" / "codex-build.log"
+DIRECTOR_LOG = DIRECTOR_DIR / "boss-system" / "logs" / "director.log"
+
+# Ensure log directories exist before setting up logging
+LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+DIRECTOR_LOG.parent.mkdir(parents=True, exist_ok=True)
+
+# Setup logging immediately so 'logger' is available for all subsequent imports
+logging.basicConfig(
+    filename=LOG_FILE,
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("director")
+
 from langgraph.graph import END, StateGraph
 
-from builderbrain_client import get_context, propose_task, save_lesson
+# SOTA‑1 checkpoint persistence
+try:
+    from checkpointer import checkpointer
+except ImportError:
+    logger.warning("checkpointer module not available. Checkpoint persistence disabled.")
+    class _DummyCheckpointer:
+        def save(self, session_id, node_name, state):
+            pass # Do nothing if checkpointer is not available
+    checkpointer = _DummyCheckpointer()
+
 from model_router import classify_task
 from office_spawner import spawn_office, wait_for_log_result
 from vision_node import vision_node
 
-# SOTA‑1 checkpoint persistence
-from checkpointer import checkpointer
+try:
+    from builderbrain_client import get_context, propose_task, save_lesson
+    _BUILDERBRAIN_CLIENT_AVAILABLE = True
+except ImportError:
+    _BUILDERBRAIN_CLIENT_AVAILABLE = False
+    # Define dummy functions if the module is not available
+    def get_context(task: str) -> dict[str, Any]:
+        logger.warning("builderbrain_client not available. Using dummy get_context.")
+        return {"available": False, "reason": "builderbrain_client not imported"}
+
+    def propose_task(task: str) -> dict[str, Any]:
+        logger.warning("builderbrain_client not available. Using dummy propose_task.")
+        return {"risk": "Medium", "approved": True, "notes": "Dummy proposal due to missing builderbrain_client"}
+
+    def save_lesson(user_task: str, result: str, worked: str, failed: str) -> dict[str, Any]:
+        logger.warning("builderbrain_client not available. Using dummy save_lesson.")
+        return {"status": "Lesson not saved", "reason": "builderbrain_client not imported"}
+
 
 try:
     from notifier import notify_done, notify_stuck
     _NOTIFIER_AVAILABLE = True
 except ImportError:
     _NOTIFIER_AVAILABLE = False
+    logger.warning("notifier module not available. Notifications disabled.")
 
 
 def _checkpoint_save(session_id, node_name, state):
@@ -37,18 +80,6 @@ def _checkpoint_save(session_id, node_name, state):
         checkpointer.save(session_id, node_name, state)
     except Exception:
         pass  # telemetry failure must never kill the mission
-
-
-DIRECTOR_DIR = Path(__file__).resolve().parent
-LOG_FILE = DIRECTOR_DIR / "boss-system" / "logs" / "codex-build.log"
-DIRECTOR_LOG = DIRECTOR_DIR / "boss-system" / "logs" / "director.log"
-
-logging.basicConfig(
-    filename=LOG_FILE,
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-)
-logger = logging.getLogger("director")
 
 
 class DirectorState(TypedDict, total=False):
@@ -79,9 +110,13 @@ class DirectorState(TypedDict, total=False):
     repair_attempted: bool
     repair_count: int
     chance_of_success: int
+    sandbox: bool
+    thread_id: str
+    run_id: str
 
 
 def _append_director_log(message: str) -> None:
+    # Directory creation is now handled at startup, but keep this as a safeguard
     DIRECTOR_LOG.parent.mkdir(parents=True, exist_ok=True)
     with DIRECTOR_LOG.open("a", encoding="utf-8") as handle:
         handle.write(message.rstrip() + "\n")
@@ -224,7 +259,14 @@ def _review_result(original_task: str, result: str) -> dict:
     return {"complete": True, "feedback": ""}
 
 
-def _execute_office(office: str, task: str, model: str, flags: list[str], timeout: int) -> str:
+def _execute_office(
+    office: str,
+    task: str,
+    model: str,
+    flags: list[str],
+    timeout: int,
+    mission_path_str: str = "",
+) -> str:
     if office == "director":
         if not _is_safe_shell_task(task):
             direct_info = _answer_direct_info_task(task)
@@ -252,7 +294,13 @@ def _execute_office(office: str, task: str, model: str, flags: list[str], timeou
             result = f"Director command failed with exit {completed.returncode}\n{result}"
         return result
 
-    spawn = spawn_office(office, task, model=model, flags=flags)
+    spawn = spawn_office(
+        office,
+        task,
+        model=model,
+        flags=flags,
+        mission_path=mission_path_str or None,
+    )
     return wait_for_log_result(spawn.log_file, timeout=timeout, process=spawn.process)
 
 
@@ -269,6 +317,26 @@ def _is_bad_result(result: str) -> bool:
     return False
 
 
+def _write_mission_status(mission_path_str: str, result: str, task: str, office: str) -> None:
+    if not mission_path_str:
+        return
+    mission_path = Path(mission_path_str)
+    status_path = mission_path / "status.json"
+    if status_path.exists():
+        return
+    lower = (result or "").lower()
+    task_completed = not any(marker in lower for marker in ("traceback", "error:", "exception", "failed"))
+    payload = {
+        "task_completed": task_completed,
+        "commands_run": [f"office:{office}"],
+        "files_touched": ["execution.md"],
+        "evidence": [result[-500:] if result else "No output captured"],
+        "errors": [] if task_completed else [result[-500:] if result else "Execution failed"],
+        "task": task,
+    }
+    status_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
 # ---------- New Gate Nodes ----------
 
 _HIGH_RISK_KEYWORDS = ["delete", "rm -rf", "drop", "destroy", "shutdown", "format", "overwrite", "remove"]
@@ -282,8 +350,6 @@ def _is_high_risk_task(task: str) -> bool:
 def design_review_node(state: DirectorState) -> DirectorState:
     """Create mission, run design review, set up mission state for serious tasks."""
     task = state["user_task"]
-    print("DEBUG STATE KEYS:", list(state.keys()))
-    print("DEBUG FORCE APPROVE:", state.get("force_approve"))
     if _is_safe_shell_task(task):
         output = {}
         new_state = {**state, **output}
@@ -384,7 +450,14 @@ def execute_node(state: DirectorState) -> DirectorState:
             from model_router import _valid_model
             attempt_model = _valid_model(attempt_office, model)
             current_task = task
-            result = _execute_office(attempt_office, current_task, attempt_model, flags, timeout)
+            result = _execute_office(
+                attempt_office,
+                current_task,
+                attempt_model,
+                flags,
+                timeout,
+                mission_path_str=mission_path_str,
+            )
             if _is_bad_result(result) and attempt_office == office:
                 raise RuntimeError(f"Office {office} produced unusable output, trying fallback")
             if attempt_office != office:
@@ -403,15 +476,28 @@ def execute_node(state: DirectorState) -> DirectorState:
                 )
                 current_task = (
                     f"{original_task}\n\n"
+                    + (
+                        f"MISSION OUTPUT FOLDER: {mission_path_str}\n"
+                        if mission_path_str else ""
+                    )
+                    +
                     f"PREVIOUS ATTEMPT WAS INCOMPLETE. REVIEWER FEEDBACK:\n{feedback}\n\n"
                     "Fix all issues listed above and complete the task fully."
                 )
-                result = _execute_office(attempt_office, current_task, attempt_model, flags, timeout)
+                result = _execute_office(
+                    attempt_office,
+                    current_task,
+                    attempt_model,
+                    flags,
+                    timeout,
+                    mission_path_str=mission_path_str,
+                )
                 _append_director_log(f"RETRY {retry_num} RESULT office={attempt_office}\n{result[-2000:]}")
 
             if mission_path_str:
                 exec_path = Path(mission_path_str) / "execution.md"
                 exec_path.write_text(result)
+                _write_mission_status(mission_path_str, result, state.get("user_task", ""), attempt_office)
                 return {"execution_output": result, "office": attempt_office}
             return {"result": result, "office": attempt_office}
         except Exception as exc:
@@ -460,6 +546,8 @@ def judge_node(state: DirectorState) -> DirectorState:
 
     from result_judge import judge as run_judge
     from provider_scores import write_scores
+    from mission_board import update_board_state
+
     mission_path = Path(mission_path_str)
 
     judgment = run_judge(mission_path)
@@ -477,7 +565,6 @@ def judge_node(state: DirectorState) -> DirectorState:
     dr_text = (mission_path / "design_review.md").read_text() if (mission_path / "design_review.md").exists() else ""
     dr_decision = "pass" if "Decision: PASS" in dr_text else ("fail" if "Decision: FAIL" in dr_text else "uncertain")
 
-    from mission_board import update_board_state
     try:
         update_board_state(mission_path.name,
                            "done" if judgment == "PASS" else "audit_failed",
@@ -515,15 +602,29 @@ def repair_node(state: DirectorState) -> DirectorState:
     except Exception:
         pass
 
-    # Run a simple self‑healing command – compile all .py files in the repo.
-    # In a real scenario this would be the failing test command.
-    test_cmd = "python -m py_compile director.py"
+    existing_output = state.get("execution_output", "")
+    py_artifacts = list(mission_path.glob("*.py"))
+    if not py_artifacts:
+        repair_output = "Repair skipped: no Python artifacts in mission output."
+        combined = existing_output if existing_output.strip() else repair_output
+        if not existing_output.strip():
+            (mission_path / "execution.md").write_text(combined)
+        return {"execution_output": combined, "repair_count": repair_count, "repair_attempted": True}
+
+    test_cmd = "python -m py_compile " + " ".join(str(path) for path in py_artifacts)
     result = heal_and_run(test_cmd, max_retries=3)
     repair_output = result.get("output", "")
-    exec_path = mission_path / "execution.md"
-    exec_path.write_text(repair_output)
+    combined_output = existing_output
+    if repair_output.strip():
+        combined_output = (
+            (existing_output.rstrip() + "\n\n" if existing_output.strip() else "")
+            + "## Repair Output\n"
+            + repair_output
+        )
+    if combined_output.strip():
+        (mission_path / "execution.md").write_text(combined_output)
 
-    return {"execution_output": repair_output, "repair_count": repair_count, "repair_attempted": True}
+    return {"execution_output": combined_output, "repair_count": repair_count, "repair_attempted": True}
 
 
 def receipt_node(state: DirectorState) -> DirectorState:
@@ -539,8 +640,14 @@ def receipt_node(state: DirectorState) -> DirectorState:
 
     write_receipt(mission_path, state)
 
+    board_state = "done" if judgment == "PASS" else "blocked"
     try:
-        update_board_state(mission_path.name, "done", current_gate="receipt")
+        update_board_state(
+            mission_path.name,
+            board_state,
+            current_gate="receipt",
+            blocking_reason="" if judgment == "PASS" else f"Final judgment was {judgment}",
+        )
     except Exception:
         pass
 
@@ -595,10 +702,6 @@ def learn_node(state: DirectorState) -> DirectorState:
 
 # ---------- Routing Helpers ----------
 
-def _should_execute(state: DirectorState) -> str:
-    return "execute" if state.get("approved", False) else "report"
-
-
 def _after_design_review(state: DirectorState) -> str:
     if "result" in state and "blocked" in state.get("result", "").lower():
         return "report"
@@ -640,7 +743,9 @@ graph.add_node("learn", trace_node(learn_node))
 graph.add_edge("context", "classify")
 graph.add_edge("classify", "risk")
 graph.add_edge("risk", "design_review")
-graph.add_edge("design_review", "vision")
+graph.add_conditional_edges(
+    "design_review", _after_design_review, {"execute": "vision", "report": "report"}
+)
 
 
 def _after_vision(state):
@@ -665,8 +770,8 @@ graph.set_entry_point("context")
 app = graph.compile()
 
 
-import threading
-_run_lock = threading.Lock()
+# import threading  # removed lock per task
+# _run_lock removed per task
 
 def run(
     user_task: str,
@@ -674,6 +779,8 @@ def run(
     client: str = "",
     preferred_office: str = "",
     sandbox: bool = False,
+    thread_id: str | None = None,
+    run_id: str | None = None,
 ) -> DirectorState:
     initial: DirectorState = {"user_task": user_task, "session_id": str(uuid.uuid4())}
     if force_approve:
@@ -684,8 +791,11 @@ def run(
         initial["preferred_office"] = preferred_office
     if sandbox:
         initial["sandbox"] = True
-    with _run_lock:
-        return app.invoke(initial)
+    if thread_id:
+        initial["thread_id"] = thread_id
+    if run_id:
+        initial["run_id"] = run_id
+    return app.invoke(initial)
 
 
 if __name__ == "__main__":

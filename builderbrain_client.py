@@ -10,7 +10,7 @@ import requests
 
 DIRECTOR_DIR = Path(__file__).resolve().parent
 LOG_FILE = DIRECTOR_DIR / "boss-system" / "logs" / "codex-build.log"
-BASE_URL = "http://localhost:8766"
+BASE_URL = "http://localhost:8765"
 
 logging.basicConfig(
     filename=LOG_FILE,

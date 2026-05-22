@@ -71,7 +71,7 @@ def _check_model_pool():
 
 
 def _check_builderbrain():
-    r = urllib.request.urlopen("http://127.0.0.1:8766/status", timeout=3)
+    r = urllib.request.urlopen("http://127.0.0.1:8765/status", timeout=3)
     data = json.loads(r.read())
     return f"v{data.get('version','?')}, {data.get('books',0)} books"
 
