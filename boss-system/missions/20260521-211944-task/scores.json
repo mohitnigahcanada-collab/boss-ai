@@ -1,0 +1,16 @@
+{
+  "mission_id": "20260521-211944-task",
+  "task_type": "serious",
+  "executor": "opencode",
+  "reviewers": [],
+  "builderbrain_used": false,
+  "brave_used": false,
+  "design_review": "pass",
+  "validation": "pass",
+  "audit": "pass",
+  "final_judgment": "completed",
+  "retry_used": false,
+  "issues_found": 0,
+  "useful_reviewers": [],
+  "future_hint": "Mission had empty/redacted task body - ensure task content is populated before creating missions."
+}

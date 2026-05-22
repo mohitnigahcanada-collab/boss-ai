@@ -1,0 +1,16 @@
+{
+  "mission_id": "20260521-212126-create-a-file-chain-",
+  "task_type": "serious",
+  "executor": "opencode",
+  "reviewers": [],
+  "builderbrain_used": false,
+  "brave_used": false,
+  "design_review": "pass",
+  "validation": "fail",
+  "audit": "fail",
+  "final_judgment": "fail",
+  "retry_used": false,
+  "issues_found": 1,
+  "useful_reviewers": [],
+  "future_hint": ""
+}

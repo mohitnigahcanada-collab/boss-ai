@@ -1,0 +1,39 @@
+# Model Audit Report
+
+| Provider | Model | Latency_ms | Benchmark_Score | Ratio |
+|---|---|---|---|---|
+**| Mistral | codestral-latest | 264.94 | 128.00 | 0.4831 |**
+**| Mistral | mistral-small-latest | 310.64 | 72.20 | 0.2324 |**
+**| Mistral | mistral-large-latest | 397.09 | 84.00 | 0.2115 |**
+| OpenRouter | openai/gpt-4o | 1109.54 | 164.00 | 0.1478 |
+| Gemini | gemini-2.5-flash-preview-05-20 | 159.42 | 20.00 | 0.1255 |
+| OpenRouter | qwen/qwen-2.5-72b-instruct | 1403.38 | 84.20 | 0.0600 |
+| Groq | llama-3.1-8b-instant | 114.73 | 4.50 | 0.0392 |
+| OpenRouter | meta-llama/llama-3.3-70b-instruct | 421.20 | 16.00 | 0.0380 |
+| Gemini | gemini-1.5-flash-8b | 151.95 | 4.50 | 0.0296 |
+| Mistral | ministral-8b-latest | 255.49 | 4.50 | 0.0176 |
+| NVIDIA | meta/llama-3.1-8b-instruct | 316.88 | 4.50 | 0.0142 |
+| Gemini | gemini-2.0-flash | 183.32 | 2.00 | 0.0109 |
+| Groq | llama-3.3-70b-versatile | 306.17 | 3.00 | 0.0098 |
+| Gemini | gemini-1.5-pro | 162.13 | 1.50 | 0.0093 |
+| Gemini | gemini-1.5-flash | 164.29 | 1.50 | 0.0091 |
+| Mistral | open-mixtral-8x7b | 356.76 | 3.00 | 0.0084 |
+| Gemini | gemini-1.0-pro | 380.14 | 2.00 | 0.0053 |
+| NVIDIA | mistralai/mixtral-8x7b-instruct-v0.1 | 738.75 | 2.00 | 0.0027 |
+| NVIDIA | meta/llama-3.3-70b-instruct | 3112.60 | 3.00 | 0.0010 |
+| OpenRouter | deepseek/deepseek-r1 | 201432.43 | 90.80 | 0.0005 |
+| Groq | mixtral-8x7b-32768 | -1 | 2.00 | N/A |
+| Groq | gemma2-9b-it | -1 | N/A | N/A |
+| Groq | llama3-70b-8192 | -1 | 3.00 | N/A |
+| Groq | llama3-8b-8192 | -1 | 4.50 | N/A |
+| Groq | llama-guard-3-8b | -1 | 4.50 | N/A |
+| Gemini | gemini-2.0-flash-lite | 392.36 | N/A | N/A |
+| NVIDIA | mistralai/mistral-7b-instruct-v0.3 | -1 | 5.00 | N/A |
+| NVIDIA | qwen/qwen2.5-coder-7b-instruct | -1 | 5.00 | N/A |
+| NVIDIA | google/gemma-3-27b-it | -1 | 128.00 | N/A |
+| NVIDIA | microsoft/phi-3-mini-128k-instruct | -1 | 128.00 | N/A |
+| Mistral | open-mistral-nemo | 265.29 | N/A | N/A |
+| Mistral | mistral-medium-latest | 799.94 | N/A | N/A |
+| OpenRouter | anthropic/claude-3.5-sonnet | -1 | 3.00 | N/A |
+| OpenRouter | google/gemini-2.0-flash-001 | 588.61 | N/A | N/A |
+| OpenRouter | mistralai/mixtral-8x7b-instruct | -1 | 7.00 | N/A |

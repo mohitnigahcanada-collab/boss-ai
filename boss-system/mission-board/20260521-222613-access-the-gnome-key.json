@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-222613-access-the-gnome-key",
+  "state": "done",
+  "task": "Access the GNOME Keyring via secrets_helper.py to find all stored AI API keys (OpenAI, Anthropic, Groq, Google, NVIDIA NIM, etc). For each API found: list up to 7 models, ping each model with a test prompt and record latency in ms. Then web-search benchmark scores (MMLU, HumanEval, or similar) for each model. Final output: a ranked table in model_audit_report.md sorted by benchmark_score/latency ratio \u2014 highest benchmark + lowest latency wins.",
+  "created_at": "2026-05-22T02:26:13.879224+00:00",
+  "updated_at": "2026-05-22T02:26:40.944745+00:00",
+  "current_gate": "receipt",
+  "blocking_reason": ""
+}

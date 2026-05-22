@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-223008-create-a-file-tmp-he",
+  "state": "done",
+  "task": "create a file /tmp/hello_boss.txt containing 'Boss was here'",
+  "created_at": "2026-05-22T02:30:08.924530+00:00",
+  "updated_at": "2026-05-22T02:30:21.938154+00:00",
+  "current_gate": "receipt",
+  "blocking_reason": ""
+}

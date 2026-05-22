@@ -1,0 +1,6 @@
+langgraph==1.2.1
+langchain-google-genai==4.2.2
+langchain-groq==1.1.2
+langchain-openai==1.2.1
+requests==2.34.2
+secretstorage==3.5.0

@@ -1,0 +1,12 @@
+Execution Notes:
+- Created `real_model_audit.py` implementing latency measurement for Groq, Gemini, NVIDIA, Mistral, and OpenRouter models using respective APIs (OpenAI SDK for most, direct HTTP for Gemini).
+- Utilized provided API keys from environment variables.
+- Implemented Brave Search lookup for MMLU benchmark scores via REST.
+- Script generated three output files in the mission directory:
+  - `latency_results.json`
+  - `benchmark_scores.json`
+  - `model_audit_report.md`
+- Ran the script with the project's Python interpreter (`~/langgraph-env/bin/python`).
+- The script completed without uncaught exceptions, printing a confirmation message.
+- Any models that errored during the API call have latency recorded as `-1` and no benchmark score if not found.
+- No additional dependencies were installed; only built‑in libraries, `openai`, and `requests` were used.

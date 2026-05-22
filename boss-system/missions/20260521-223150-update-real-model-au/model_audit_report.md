@@ -1,0 +1,39 @@
+# Model Audit Report
+
+| Provider | Model | Latency_ms | Benchmark_Score | Ratio |
+|---|---|---|---|---|
+| Groq | llama-3.3-70b-versatile | 474.72 | N/A | N/A |
+| Groq | llama-3.1-8b-instant | 255.42 | N/A | N/A |
+| Groq | mixtral-8x7b-32768 | -1 | N/A | N/A |
+| Groq | gemma2-9b-it | -1 | N/A | N/A |
+| Groq | llama3-70b-8192 | -1 | N/A | N/A |
+| Groq | llama3-8b-8192 | -1 | N/A | N/A |
+| Groq | llama-guard-3-8b | -1 | N/A | N/A |
+| Gemini | gemini-2.0-flash | 176.74 | N/A | N/A |
+| Gemini | gemini-1.5-flash | 368.94 | N/A | N/A |
+| Gemini | gemini-1.5-pro | 165.71 | N/A | N/A |
+| Gemini | gemini-1.5-flash-8b | 162.43 | N/A | N/A |
+| Gemini | gemini-1.0-pro | 182.46 | N/A | N/A |
+| Gemini | gemini-2.0-flash-lite | 173.31 | N/A | N/A |
+| Gemini | gemini-2.5-flash-preview-05-20 | 159.99 | N/A | N/A |
+| NVIDIA | meta/llama-3.3-70b-instruct | 683.96 | N/A | N/A |
+| NVIDIA | meta/llama-3.1-8b-instruct | 401.70 | N/A | N/A |
+| NVIDIA | mistralai/mistral-7b-instruct-v0.3 | -1 | N/A | N/A |
+| NVIDIA | mistralai/mixtral-8x7b-instruct-v0.1 | 334.44 | N/A | N/A |
+| NVIDIA | qwen/qwen2.5-coder-7b-instruct | -1 | N/A | N/A |
+| NVIDIA | google/gemma-3-27b-it | -1 | N/A | N/A |
+| NVIDIA | microsoft/phi-3-mini-128k-instruct | -1 | N/A | N/A |
+| Mistral | mistral-large-latest | 410.53 | N/A | N/A |
+| Mistral | mistral-small-latest | 2558.72 | N/A | N/A |
+| Mistral | codestral-latest | 246.70 | N/A | N/A |
+| Mistral | open-mistral-nemo | 282.31 | N/A | N/A |
+| Mistral | mistral-medium-latest | 661.92 | N/A | N/A |
+| Mistral | open-mixtral-8x7b | 504.62 | N/A | N/A |
+| Mistral | ministral-8b-latest | 338.57 | N/A | N/A |
+| OpenRouter | openai/gpt-4o | 610.07 | N/A | N/A |
+| OpenRouter | anthropic/claude-3.5-sonnet | -1 | N/A | N/A |
+| OpenRouter | meta-llama/llama-3.3-70b-instruct | 846.20 | N/A | N/A |
+| OpenRouter | google/gemini-2.0-flash-001 | 400.69 | N/A | N/A |
+| OpenRouter | mistralai/mixtral-8x7b-instruct | -1 | N/A | N/A |
+| OpenRouter | qwen/qwen-2.5-72b-instruct | 420.72 | N/A | N/A |
+| OpenRouter | deepseek/deepseek-r1 | 5955.17 | N/A | N/A |

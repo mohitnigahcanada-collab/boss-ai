@@ -1,0 +1,16 @@
+{
+  "mission_id": "20260522-000957-research-and-plannin",
+  "task_type": "serious",
+  "executor": "opencode",
+  "reviewers": [],
+  "builderbrain_used": false,
+  "brave_used": false,
+  "design_review": "pass",
+  "validation": "pass",
+  "audit": "fail",
+  "final_judgment": "fail",
+  "retry_used": true,
+  "issues_found": 1,
+  "useful_reviewers": [],
+  "future_hint": ""
+}

@@ -1,0 +1,21 @@
+# Virtual Environments
+.venv/
+.venv-crewai/
+.venv-langflow/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs and State Databases
+boss-system/state.db
+boss-system/logs/
+boss-system/watchdog.log
+boss-system/sessions/
+*.log
+
+# OS & IDE Files
+.DS_Store
+.vscode/
+.idea/

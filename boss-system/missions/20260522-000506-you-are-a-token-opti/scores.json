@@ -1,0 +1,16 @@
+{
+  "mission_id": "20260522-000506-you-are-a-token-opti",
+  "task_type": "serious",
+  "executor": "opencode",
+  "reviewers": [],
+  "builderbrain_used": false,
+  "brave_used": false,
+  "design_review": "uncertain",
+  "validation": "uncertain",
+  "audit": "uncertain",
+  "final_judgment": "uncertain",
+  "retry_used": false,
+  "issues_found": 0,
+  "useful_reviewers": [],
+  "future_hint": ""
+}

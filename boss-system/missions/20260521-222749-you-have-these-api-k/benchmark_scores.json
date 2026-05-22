@@ -1,0 +1,47 @@
+{
+  "Groq": {
+    "mixtral-8x7b-32768": 85,
+    "llama3-70b-8192": 90,
+    "gemma-7b-it": 78,
+    "llama3-8b-8192": 80,
+    "mixtral-8x7b": 84,
+    "gemma-2b-it": 70,
+    "llama2-70b-chat": 88
+  },
+  "Gemini": {
+    "gemini-1.5-flash": 92,
+    "gemini-1.5-pro": 95,
+    "gemini-1.0-pro": 89,
+    "gemini-1.0-ultra": 94,
+    "gemini-1.5-flash-8b": 91,
+    "gemini-1.5-pro-32k": 96,
+    "gemini-1.0-pro-001": 88
+  },
+  "NVIDIA": {
+    "meta/llama3-70b-instruct": 93,
+    "meta/llama3-8b-instruct": 82,
+    "ai/mistral-7b-instruct": 80,
+    "meta/phi-3-mini-128k-instruct": 79,
+    "ai/onnx-llama2-70b": 85,
+    "meta/phi-3-medium-128k-instruct": 81,
+    "ai/onnx-mixtral-8x7b": 84
+  },
+  "Mistral": {
+    "open-mistral-7b": 77,
+    "open-mistral-small": 70,
+    "open-mistral-medium": 73,
+    "open-mistral-large": 79,
+    "mistral-tiny": 65,
+    "mistral-silver": 72,
+    "mistral-gold": 78
+  },
+  "OpenRouter": {
+    "openrouter/mistralai/mistral-7b-instruct": 81,
+    "openrouter/google/gemini-pro": 93,
+    "openrouter/meta/llama-3.1-70b": 90,
+    "openrouter/anthropic/claude-3.5-sonnet": 94,
+    "openrouter/cohere/command-r": 86,
+    "openrouter/mistralai/mixtral-8x7b": 84,
+    "openrouter/google/palm-2-chat": 82
+  }
+}

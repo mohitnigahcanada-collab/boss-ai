@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-213754-what-is-2-2-and",
+  "state": "done",
+  "task": "what is 2+2 and why does math work",
+  "created_at": "2026-05-22T01:37:54.807871+00:00",
+  "updated_at": "2026-05-22T01:38:14.832425+00:00",
+  "current_gate": "receipt",
+  "blocking_reason": ""
+}

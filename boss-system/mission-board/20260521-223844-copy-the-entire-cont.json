@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-223844-copy-the-entire-cont",
+  "state": "done",
+  "task": "Copy the entire contents of /home/mohit/Desktop/director to a new folder /home/mohit/Desktop/boss-ai. Use cp -r to copy everything. After copying, verify the new folder exists and has the same key files: director.py, boss.py, healthcheck.py, watchdog.py. Then run /home/mohit/langgraph-env/bin/python /home/mohit/Desktop/boss-ai/healthcheck.py to confirm the clone is working.",
+  "created_at": "2026-05-22T02:38:44.406862+00:00",
+  "updated_at": "2026-05-22T02:39:06.420445+00:00",
+  "current_gate": "receipt",
+  "blocking_reason": ""
+}

@@ -1,0 +1,177 @@
+{
+  "Groq/llama-3.3-70b-versatile": {
+    "mmlu": 86.0,
+    "humaneval": 88.4,
+    "swe_bench": 23.0
+  },
+  "Groq/llama-3.1-8b-instant": {
+    "mmlu": 69.4,
+    "humaneval": 69.4,
+    "swe_bench": 11.2
+  },
+  "Groq/meta-llama/llama-4-scout-17b-16e-instruct": {
+    "mmlu": 88.5,
+    "humaneval": 85.4,
+    "swe_bench": 29.5
+  },
+  "Groq/qwen/qwen3-32b": {
+    "mmlu": 12.0,
+    "humaneval": 86.6,
+    "swe_bench": 28.0
+  },
+  "Groq/allam-2-7b": {
+    "mmlu": 20.0,
+    "humaneval": 20.0,
+    "swe_bench": 5.0
+  },
+  "Groq/whisper-large-v3": {
+    "mmlu": 16.0,
+    "humaneval": 16.0,
+    "swe_bench": 0.0
+  },
+  "Groq/whisper-large-v3-turbo": {
+    "mmlu": 16.0,
+    "humaneval": 16.0,
+    "swe_bench": 0.0
+  },
+  "Gemini/gemini-2.0-flash": {
+    "mmlu": 27.0,
+    "humaneval": 27.0,
+    "swe_bench": 25.0
+  },
+  "Gemini/gemini-1.5-flash": {
+    "mmlu": 12.0,
+    "humaneval": 12.0,
+    "swe_bench": 14.3
+  },
+  "Gemini/gemini-1.5-pro": {
+    "mmlu": 85.9,
+    "humaneval": 84.1,
+    "swe_bench": 27.2
+  },
+  "Gemini/gemini-1.5-flash-8b": {
+    "mmlu": 20.0,
+    "humaneval": 20.0,
+    "swe_bench": 8.5
+  },
+  "Gemini/gemini-1.0-pro": {
+    "mmlu": 12.0,
+    "humaneval": 12.0,
+    "swe_bench": 6.8
+  },
+  "Gemini/gemini-2.0-flash-lite": {
+    "mmlu": 57.0,
+    "humaneval": 78.5,
+    "swe_bench": 18.0
+  },
+  "Gemini/gemini-2.5-flash-preview-05-20": {
+    "mmlu": 88.4,
+    "humaneval": 88.2,
+    "swe_bench": 34.0
+  },
+  "NVIDIA/meta/llama-3.3-70b-instruct": {
+    "mmlu": 86.0,
+    "humaneval": 81.7,
+    "swe_bench": 23.0
+  },
+  "NVIDIA/meta/llama-3.1-8b-instruct": {
+    "mmlu": 48.3,
+    "humaneval": 72.8,
+    "swe_bench": 11.2
+  },
+  "NVIDIA/mistralai/mixtral-8x7b-instruct-v0.1": {
+    "mmlu": 68.7,
+    "humaneval": 60.4,
+    "swe_bench": 6.0
+  },
+  "NVIDIA/deepseek-ai/deepseek-v4-flash": {
+    "mmlu": 85.0,
+    "humaneval": 80.0,
+    "swe_bench": 28.5
+  },
+  "NVIDIA/nvidia/llama-3.1-nemotron-70b-instruct": {
+    "mmlu": 85.0,
+    "humaneval": 78.5,
+    "swe_bench": 20.0
+  },
+  "NVIDIA/google/gemma-3-12b-it": {
+    "mmlu": 16.0,
+    "humaneval": 16.0,
+    "swe_bench": 16.5
+  },
+  "NVIDIA/mistralai/mistral-large": {
+    "mmlu": 84.0,
+    "humaneval": 92.0,
+    "swe_bench": 21.0
+  },
+  "Mistral/mistral-large-latest": {
+    "mmlu": 84.0,
+    "humaneval": 78.0,
+    "swe_bench": 21.0
+  },
+  "Mistral/mistral-small-latest": {
+    "mmlu": 72.2,
+    "humaneval": 27.0,
+    "swe_bench": 9.8
+  },
+  "Mistral/codestral-latest": {
+    "mmlu": 25.01,
+    "humaneval": 25.01,
+    "swe_bench": 22.0
+  },
+  "Mistral/open-mistral-nemo": {
+    "mmlu": 84.0,
+    "humaneval": 92.0,
+    "swe_bench": 8.0
+  },
+  "Mistral/mistral-medium-latest": {
+    "mmlu": 53.0,
+    "humaneval": 52.0,
+    "swe_bench": 12.0
+  },
+  "Mistral/ministral-8b-latest": {
+    "mmlu": 20.0,
+    "humaneval": 27.0,
+    "swe_bench": 7.5
+  },
+  "Mistral/devstral-latest": {
+    "mmlu": 27.0,
+    "humaneval": 27.0,
+    "swe_bench": 24.5
+  },
+  "OpenRouter/openai/gpt-4o": {
+    "mmlu": 77.9,
+    "humaneval": 88.0,
+    "swe_bench": 38.8
+  },
+  "OpenRouter/meta-llama/llama-3.3-70b-instruct": {
+    "mmlu": 86.0,
+    "humaneval": 88.4,
+    "swe_bench": 23.0
+  },
+  "OpenRouter/google/gemini-2.0-flash-001": {
+    "mmlu": 27.0,
+    "humaneval": 27.0,
+    "swe_bench": 25.0
+  },
+  "OpenRouter/qwen/qwen-2.5-72b-instruct": {
+    "mmlu": 20.0,
+    "humaneval": 20.0,
+    "swe_bench": 29.8
+  },
+  "OpenRouter/deepseek/deepseek-r1": {
+    "mmlu": 84.0,
+    "humaneval": 90.0,
+    "swe_bench": 48.6
+  },
+  "OpenRouter/mistralai/mixtral-8x7b-instruct": {
+    "mmlu": 73.0,
+    "humaneval": 72.6,
+    "swe_bench": 6.0
+  },
+  "OpenRouter/anthropic/claude-3.5-sonnet": {
+    "mmlu": 88.7,
+    "humaneval": 92.0,
+    "swe_bench": 49.0
+  }
+}

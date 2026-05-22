@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-223124-fix-the-file-boss-sy",
+  "state": "blocked",
+  "task": "Fix the file boss-system/missions/20260521-222959-write-and-run-a-pyth/real_model_audit.py \u2014 the function measure_latency_openai() uses the deprecated openai.ChatCompletion.create() which fails with APIRemovedInV1 in openai>=1.0.0.\n\nReplace it with the new client-based API:\n  client = openai.OpenAI(api_key=api_key, base_url=base_url)\n  response = client.chat.completions.create(model=model_name, messages=[{'role':'user','content':'Hi'}], max_tokens=1)\n\nMake sure each call creates its own client instance with the correct api_key and base_url for that provider. After fixing, run the script with /home/mohit/langgraph-env/bin/python to execute real pings against all 5 providers. The script must overwrite latency_results.json and model_audit_report.md in the same directory with real measured latencies (not -1). Gemini already works via requests \u2014 do not change that function.",
+  "created_at": "2026-05-22T02:31:24.132223+00:00",
+  "updated_at": "2026-05-22T02:31:24.132332+00:00",
+  "current_gate": "design_review",
+  "blocking_reason": "High-risk task requires Boss approval"
+}

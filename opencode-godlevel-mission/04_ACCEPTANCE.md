@@ -1,0 +1,32 @@
+# Acceptance Criteria
+
+- [ ] Simple safe shell tasks still run through `director` directly and create no mission folder.
+- [ ] Serious tasks create full mission folders with the expanded file set.
+- [ ] Every serious task gets a task board state file.
+- [ ] BuilderBrain status and context attempt are recorded.
+- [ ] Brave is used for tasks needing current external research, and skipped otherwise.
+- [ ] `design_review.md` exists and can block weak missions.
+- [ ] OpenCode handoff uses mission file paths, not raw casual prompts.
+- [ ] `validation.md` contains evidence from direct checks.
+- [ ] `audit.md` is stronger than word-search for `error`.
+- [ ] `result.md` contains a real PASS/FAIL/UNCERTAIN decision with reasons.
+- [ ] `receipt.md` summarizes evidence, commands, files, risks, and final state.
+- [ ] `scores.json` contains the full scoring schema.
+- [ ] Failed validation/audit triggers at most one repair pass.
+- [ ] Provider failures are logged but do not crash the system.
+- [ ] `healthcheck.py` passes critical checks.
+- [ ] `final_test.py` passes.
+- [ ] `director.run('Create a file foo.txt with text Hello')` creates a mission folder, writes `foo.txt`, validates it, audits it, judges it, writes receipt and scores.
+- [ ] `audit_panel.py` does not contain a trivial audit that only checks for the word `error`.
+- [ ] `result_judge.py` reads and weighs design review, validation, audit, and scores.
+- [ ] `result.md` is non-empty and includes final judgment, reasons, evidence, and next action.
+- [ ] `receipt.md` is non-empty and includes changed files, commands, checks, final state, and risks.
+- [ ] `scores.json` includes `design_review`, `validation`, `audit`, `final_judgment`, `retry_used`, and `future_hint`.
+- [ ] Provider audit status is honest: `pass`, `fail`, `uncertain`, `unavailable`, or `skipped`.
+- [ ] A deliberately impossible file task fails validation and does not produce a false PASS.
+- [ ] Every serious mission reaches `done` only through explicit state transitions.
+- [ ] Every serious mission has a non-empty `receipt.md` that a human can audit without reading logs.
+- [ ] Code edit missions record git diff or explicitly state why no repo files changed.
+- [ ] High-risk missions stop for Boss approval instead of executing.
+- [ ] Implementation satisfies `09_INDUSTRY_GRADE_RULEBOOK.md`.
+- [ ] Implementation satisfies `10_DEFINITION_OF_DONE.md`.

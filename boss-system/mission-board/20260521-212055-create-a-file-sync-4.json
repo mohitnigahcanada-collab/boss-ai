@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-212055-create-a-file-sync-4",
+  "state": "done",
+  "task": "Create a file sync_4.txt with text sync4",
+  "created_at": "2026-05-22T01:20:55.964784+00:00",
+  "updated_at": "2026-05-22T01:21:11.567537+00:00",
+  "current_gate": "receipt",
+  "blocking_reason": ""
+}

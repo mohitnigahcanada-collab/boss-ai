@@ -1,0 +1,9 @@
+{
+  "mission_id": "20260521-212126-create-a-file-chain-",
+  "state": "repairing",
+  "task": "Create a file chain_1.txt with content Step_1",
+  "created_at": "2026-05-22T01:21:26.471165+00:00",
+  "updated_at": "2026-05-22T01:21:31.478595+00:00",
+  "current_gate": "repair",
+  "blocking_reason": ""
+}
